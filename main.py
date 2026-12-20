@@ -1,17 +1,30 @@
-"""Outputs a single-line out-of-office auto-reply for the make.fun bounty."""
+"""Print and save the final one-line out-of-office auto-reply."""
 
 import os
 from pathlib import Path
 
-ENTRY = "Out of office until Monday; my boss has my number, just not this one."
+LINE = "Away chasing a raccoon carrying my unlocked laptop; he approves all expenses now."
+
+
+def normalize_single_line(text: str) -> str:
+    cleaned = text.strip()
+    if not cleaned or "\n" in cleaned or "\r" in cleaned:
+        raise ValueError("Entry must be a single non-empty line.")
+    return cleaned
+
+
+def resolve_output_path() -> Path:
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip() or "/output"
+    return Path(output_dir) / "entry.txt"
 
 
 def main() -> None:
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    entry_path = output_dir / "entry.txt"
-    entry_path.write_text(f"{ENTRY}\n", encoding="utf-8")
-    print(ENTRY)
+    line = normalize_single_line(LINE)
+    target = resolve_output_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(f"{line}\n")
+    print(line)
 
 
 if __name__ == "__main__":
